@@ -75,6 +75,23 @@ def find_untagged_notes():
     return untagged
 ```
 
+## Your AI Assistant's Memory Should Index the Vault, Not Copy It
+
+If you use an AI assistant with its own memory store (Claude Code's `~/.claude/`, Cursor rules, etc.), watch for a quiet trap: that store accumulates *content* — learnings, project facts, decisions — that then lives **outside your vault**, invisible to the vault and to any other tool.
+
+**The rule:** the vault is the single source of truth; your AI tool's memory holds only a thin **index that points into the vault** — never a second copy.
+
+- Keep one-line pointers (with links into the vault) in the tool's memory file, so it loads a *map* each session.
+- Keep the full notes in the vault, where search, the Graph View, and every other agent can reach them.
+- When you catch the tool hoarding content, move it into the vault and leave a pointer behind.
+
+**Why it's worth the discipline:**
+- **Tool-independent** — switch assistants and lose nothing; the knowledge is in *your* vault.
+- **Can't drift** — exactly one copy, so the index and the truth never disagree.
+- **Shared** — anything that reads the vault sees all of it.
+
+The one trade-off: the assistant auto-recalls only the summaries and *searches the vault* for detail. Slightly less instant recall, far more sovereignty.
+
 ## When to Archive
 
 Move a note to `05-Archive/` when:
