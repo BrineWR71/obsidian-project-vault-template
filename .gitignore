@@ -1,0 +1,13 @@
+# Obsidian workspace (user-specific, changes constantly)
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/plugins/
+.obsidian/hotkeys.json
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Attachments uploaded by users (keep folder, ignore contents)
+# Uncomment the next line if you want to ignore all attachments:
+# Attachments/*

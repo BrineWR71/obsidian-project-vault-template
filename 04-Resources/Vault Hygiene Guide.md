@@ -1,0 +1,70 @@
+# Vault Hygiene Guide
+
+Keep your vault healthy with regular maintenance. Do this weekly (or automate it).
+
+## Manual Checklist (5 minutes weekly)
+
+- [ ] **Inbox zero** — Process everything in `00-Inbox/`. Move, link, or delete.
+- [ ] **Orphan check** — Open Graph View. Any disconnected nodes? Link them or archive.
+- [ ] **Status audit** — Search `#status/active`. Is everything still actually active?
+- [ ] **NEXT SESSION PROMPT** — Is it current? Update if stale.
+- [ ] **Stale blockers** — Search `#status/blocked`. Has anything unblocked?
+
+## Automated Checks (Optional)
+
+If you use scripting (Python, shell, Claude Code), automate these:
+
+| Check | What it catches |
+|-------|----------------|
+| Broken `[[links]]` | Notes that were renamed or deleted |
+| Missing tags | Notes without `#type/` or `#status/` |
+| Empty notes | Templates inserted but never filled |
+| Stale sessions | Sessions older than 30 days still marked active |
+| Orphaned attachments | Files in `Attachments/` with no inbound links |
+
+## Example: Python Vault Audit Script
+
+```python
+import os
+import re
+from pathlib import Path
+
+VAULT_PATH = Path("./")
+LINK_PATTERN = re.compile(r'\[\[([^\]|]+)')
+
+def find_broken_links():
+    """Find [[links]] pointing to non-existent notes."""
+    all_notes = {p.stem for p in VAULT_PATH.rglob("*.md")}
+    broken = []
+    for md_file in VAULT_PATH.rglob("*.md"):
+        content = md_file.read_text()
+        for match in LINK_PATTERN.finditer(content):
+            target = match.group(1).split("#")[0].strip()
+            if target and target not in all_notes:
+                broken.append((md_file.name, target))
+    return broken
+
+def find_untagged_notes():
+    """Find notes missing #type/ or #status/ tags."""
+    untagged = []
+    for md_file in VAULT_PATH.rglob("*.md"):
+        if md_file.parts[0] in ('.obsidian', 'Templates', 'Attachments'):
+            continue
+        content = md_file.read_text()
+        if '#type/' not in content:
+            untagged.append(md_file.name)
+    return untagged
+```
+
+## When to Archive
+
+Move a note to `05-Archive/` when:
+- A project is complete and no longer referenced
+- A decision has been superseded (but keep the superseded note for history)
+- A session is older than 90 days with no active links to it
+- A resource is no longer relevant
+
+Never delete — archive. Searchability is free.
+
+---
+#type/reference #status/active
