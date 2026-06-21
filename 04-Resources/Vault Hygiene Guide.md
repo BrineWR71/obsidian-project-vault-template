@@ -41,6 +41,43 @@ It reports dead `[[wikilinks]]`, ambiguous basenames (two notes sharing a name, 
 silently break short links), broken relative md-links, and orphaned notes — and exits
 with a `STATUS: OK | NEEDS-ATTENTION` line you can gate a scheduled job on.
 
+## Orphan triage: connect, cull, or consolidate
+
+`link_graph.py` *finds* orphans; this is how you *resolve* them. The principle:
+**every orphan is either good information → connect it, or it isn't → it's clutter
+taking space → cull it.** "Keep it but hide it" (Graph view → Orphans off) is the
+one option that fails the test — a graph full of orphans is a *worklist*, not noise
+to suppress. So each orphan gets one of three fates:
+
+- **Connect** — real knowledge (notes, plans, learnings) → link it into the graph.
+  A Map-of-Content backbone does this cheaply: one hub note per folder, each linking
+  its notes and linking up to a root `MAP.md`.
+- **Consolidate** — raw data dumps (exported runs, research extracts) → roll a cluster
+  under a single hub instead of leaving dozens of floating nodes.
+- **Cull** — *not knowledge*. The usual cause: the vault is rooted at a project/code
+  directory, so `README`/`CHANGELOG` files (and `node_modules`) become graph nodes.
+  Exclude those dirs in `Settings → Files & links → Excluded files`.
+
+Two prevention rules that stop the clutter recurring:
+1. **Scope the vault, or exclude code day-one** — don't let a knowledge graph index a
+   code repo or a nested sub-vault.
+2. **Author lineage at the source** — when you write "from the X session" / "supersedes
+   Y", also write the `[[wikilink]]`. Reconstructing relationships later from text is
+   lossy; a relationship written as prose is a link that never got made.
+
+### Ready-to-run: `tools/vault_triage.py`
+
+```bash
+python3 tools/vault_triage.py .                  # report orphans + cull candidates
+python3 tools/vault_triage.py . --apply          # build the MOC backbone (safe, additive)
+python3 tools/vault_triage.py . --apply --exclude=node-repo,scratch   # also cull, explicitly
+```
+
+Stdlib only. **Culling is never automatic** — the tool only *suggests* code/dep dirs
+(a naive "many non-md files" heuristic will flag a knowledge folder full of assets),
+and you confirm them with `--exclude`. `--apply` alone only builds the MOC hubs, which
+is purely additive. Reload Obsidian after a cull to apply the exclusions.
+
 ## Example: Python Vault Audit Script
 
 ```python
