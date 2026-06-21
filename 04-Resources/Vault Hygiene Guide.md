@@ -22,6 +22,25 @@ If you use scripting (Python, shell, Claude Code), automate these:
 | Stale sessions | Sessions older than 30 days still marked active |
 | Orphaned attachments | Files in `Attachments/` with no inbound links |
 
+> **⚠️ Don't use file modification time (mtime) for the stale check.** Syncing
+> (Dropbox/iCloud), cloning, or restoring a vault rewrites every file's mtime, so
+> right after a sync *nothing* looks stale — or everything does. Read the date from
+> the note instead: the `YYYY-MM-DD -` filename prefix or a `Date` field in the note
+> body. Those travel with the content; mtime doesn't.
+
+## Ready-to-run: `tools/link_graph.py`
+
+This repo ships a complete, dependency-free version of the link/orphan audit below
+(stdlib only — no install). From the vault root:
+
+```bash
+python3 tools/link_graph.py .
+```
+
+It reports dead `[[wikilinks]]`, ambiguous basenames (two notes sharing a name, which
+silently break short links), broken relative md-links, and orphaned notes — and exits
+with a `STATUS: OK | NEEDS-ATTENTION` line you can gate a scheduled job on.
+
 ## Example: Python Vault Audit Script
 
 ```python
